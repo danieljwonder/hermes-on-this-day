@@ -41,6 +41,19 @@ class Days(unittest.TestCase):
                 current.return_value = home/'other'
                 self.assertEqual(client.get(url).status_code,403)
 
+    def test_overlap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            a, b = home/'a.md', home/'b.md'
+            prefix = '---\ntitle: Sample\n---\n# Sample\n## User _2021-01-01T00:00:00Z_\nHello\n'
+            a.write_text(prefix+'## Assistant _2021-01-01T00:00:01Z_ `model-a`\nHi')
+            b.write_text(prefix+'## Assistant _2021-01-01T00:00:02Z_ `model-b`\nHi\n## User _2021-01-01T00:00:03Z_\nMore')
+            self.assertEqual([r for _,r,_ in api.parse(a)], ['user','assistant'])
+            rows = list(api.archived_day([a,b],api.date(2021,1,1),api.ZoneInfo('UTC')))
+            self.assertEqual(len(rows),1)
+            self.assertEqual(rows[0][1],'Sample')
+            self.assertEqual([s for _,_,s in rows[0][2]],['Hello','Hi','More'])
+
     def test_import(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)/'sample.md'

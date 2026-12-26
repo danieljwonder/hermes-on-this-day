@@ -16,7 +16,7 @@ from hermes_constants import get_hermes_home
 
 router = APIRouter()
 HOME = Path(get_hermes_home()).resolve()
-HEADER = re.compile(r'^## (\w+) _([^\n]+?)_\s*$', re.M)
+HEADER = re.compile(r'^## (\w+) _([^_\n]+)_(?:[ \t]+`[^`\n]*`)?[ \t]*\r?$', re.M)
 
 
 def clean(text):
@@ -59,6 +59,36 @@ def parse(p):
             continue
         if t.tzinfo:
             yield t, role, raw[mark.end():marks[i+1].start() if i+1 < len(marks) else None]
+
+
+def archived_day(paths, day, zone):
+    # Export snapshots can have different assistant timestamps or model tags.
+    # Prefer the most complete snapshot, never splice two replies together.
+    best = {}
+    for p in sorted(paths):
+        if p.resolve() != p:
+            raise ValueError
+        with p.open(encoding='utf8') as f:
+            intro = f.read(8192).split('\n## ', 1)[0]
+        title = next((s[2:].strip() for s in intro.splitlines() if s.startswith('# ')), '')
+        turns = []
+        for t, role, body in parse(p):
+            if t.astimezone(zone).date() != day:
+                continue
+            text = re.sub(r'\[attachment: [^\]\n]+\]', '[attachment]', clean(body))
+            if role == 'assistant' and re.fullmatch(r'(?:browser\.)?search\(.*\)', text, re.S):
+                continue
+            if text and not text.startswith(('[model_editable_context:', '[reasoning:', '[tool_call:')):
+                turns.append((t, role, text))
+        prompts = [(t, text) for t, role, text in turns if role == 'user']
+        if not prompts:
+            continue
+        score = len(prompts), len(turns), sum(len(text) for _, _, text in turns)
+        key = prompts[0]
+        if key not in best or score > best[key][0]:
+            best[key] = score, p, title, turns
+    for key in sorted(best):
+        yield best[key][1:]
 
 
 @lru_cache(maxsize=2)
@@ -107,14 +137,9 @@ def history(home, anchor, zone, archive, detail):
                 and s.source not in ('cron','subagent','oneshot','system')
                 order by m.timestamp,m.id""", bounds):
                 add(sid, src, title, stamp, role, text)
-            for p in sorted(index.get(day, ())):
-                if p.resolve() != p:
-                    raise ValueError
-                with p.open(encoding='utf8') as f:
-                    title = f.readline().lstrip('# ').strip()
-                for t, role, text in parse(p):
-                    if t.astimezone(zone).date() == day:
-                        add(p, 'ChatGPT', title, t.timestamp(), role, text)
+            for p, title, turns in archived_day(index.get(day, ()), day, zone):
+                for t, role, text in turns:
+                    add(p, 'ChatGPT', title, t.timestamp(), role, text)
             cards = []
             for chat in chats.values():
                 turns = chat.pop('turns')
