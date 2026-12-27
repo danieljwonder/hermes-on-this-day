@@ -1,7 +1,6 @@
 manifest_version: 2
 name: on-this-day
-title: On This Day
-version: "0.1.1"
+version: "0.2.0"
 description: Browse past conversations by local calendar date in Hermes Desktop.
 provides_tools: []
 provides_hooks: []

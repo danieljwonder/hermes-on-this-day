@@ -1,12 +1,10 @@
 """Read-only anniversary browser. Dates are calendar dates, never fixed offsets."""
-import json
 import re
 import sqlite3
 from collections import Counter
 from contextlib import closing
 from datetime import date, datetime, timedelta
 from functools import lru_cache
-from time import time
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -16,7 +14,6 @@ from hermes_constants import get_hermes_home
 
 router = APIRouter()
 HOME = Path(get_hermes_home()).resolve()
-HEADER = re.compile(r'^## (\w+) _([^_\n]+)_(?:[ \t]+`[^`\n]*`)?[ \t]*\r?$', re.M)
 
 
 def clean(text):
@@ -38,77 +35,13 @@ def excerpt(lines):
     return parts[i]
 
 
-def archive_files(home):
-    root = home / 'imports' / 'chatgpt-derived' / 'conversations-md'
-    if root.resolve() != root or not root.is_dir():
-        raise ValueError
-    return [p for p in root.rglob('*.md') if p.resolve() == p and p.is_file()]
-
-
-def parse(p):
-    raw = p.read_text(encoding='utf8')
-    marks = list(HEADER.finditer(raw))
-    for i, mark in enumerate(marks):
-        role, stamp = mark.groups()
-        role = role.lower()
-        if role not in ('user', 'assistant'):
-            continue
-        try:
-            t = datetime.fromisoformat(stamp.replace('Z', '+00:00'))
-        except ValueError:
-            continue
-        if t.tzinfo:
-            yield t, role, raw[mark.end():marks[i+1].start() if i+1 < len(marks) else None]
-
-
-def archived_day(paths, day, zone):
-    # Export snapshots can have different assistant timestamps or model tags.
-    # Prefer the most complete snapshot, never splice two replies together.
-    best = {}
-    for p in sorted(paths):
-        if p.resolve() != p:
-            raise ValueError
-        with p.open(encoding='utf8') as f:
-            intro = f.read(8192).split('\n## ', 1)[0]
-        title = next((s[2:].strip() for s in intro.splitlines() if s.startswith('# ')), '')
-        turns = []
-        for t, role, body in parse(p):
-            if t.astimezone(zone).date() != day:
-                continue
-            text = re.sub(r'\[attachment: [^\]\n]+\]', '[attachment]', clean(body))
-            if role == 'assistant' and re.fullmatch(r'(?:browser\.)?search\(.*\)', text, re.S):
-                continue
-            if text and not text.startswith(('[model_editable_context:', '[reasoning:', '[tool_call:')):
-                turns.append((t, role, text))
-        prompts = [(t, text) for t, role, text in turns if role == 'user']
-        if not prompts:
-            continue
-        score = len(prompts), len(turns), sum(len(text) for _, _, text in turns)
-        key = prompts[0]
-        if key not in best or score > best[key][0]:
-            best[key] = score, p, title, turns
-    for key in sorted(best):
-        yield best[key][1:]
-
-
-@lru_cache(maxsize=2)
-def archive_index(home, zone, revision):
-    index = {}
-    for p in archive_files(home):
-        for t, role, _ in parse(p):
-            if role == 'user':
-                index.setdefault(t.astimezone(zone).date(), set()).add(p)
-    return index
-
-
-def history(home, anchor, zone, archive, detail):
-    index = archive_index(home, zone, int(time() // 3600)) if archive else {}
+def history(home, anchor, zone, detail):
     groups = []
     with closing(sqlite3.connect((home / 'state.db').as_uri()+'?mode=ro', uri=True)) as db:
         db.execute('pragma query_only=on')
         db.execute('begin')
         first = db.execute('select min(started_at) from sessions where started_at>0').fetchone()[0]
-        floor = min([anchor.year, datetime.fromtimestamp(first, zone).year if first else anchor.year] + [d.year for d in index])
+        floor = datetime.fromtimestamp(first, zone).year if first else anchor.year
         for year in range(anchor.year-1, max(floor, 1970)-1, -1):
             try:
                 day = anchor.replace(year=year)
@@ -137,9 +70,6 @@ def history(home, anchor, zone, archive, detail):
                 and s.source not in ('cron','subagent','oneshot','system')
                 order by m.timestamp,m.id""", bounds):
                 add(sid, src, title, stamp, role, text)
-            for p, title, turns in archived_day(index.get(day, ()), day, zone):
-                for t, role, text in turns:
-                    add(p, 'ChatGPT', title, t.timestamp(), role, text)
             cards = []
             for chat in chats.values():
                 turns = chat.pop('turns')
@@ -169,8 +99,7 @@ def day(anchor: date, tz: str, detail: str = ''):
     if not 1970 <= anchor.year <= datetime.now(zone).year + 1:
         raise HTTPException(400)
     try:
-        flag = HOME / 'on-this-day' / 'include-chatgpt'
-        data = history(HOME, anchor, zone, flag.is_file(), detail)
+        data = history(HOME, anchor, zone, detail)
     except (OSError, ValueError, sqlite3.Error, OverflowError):
         raise HTTPException(503, 'History unavailable') from None
     return JSONResponse(data, headers={'Cache-Control': 'private, no-store'})

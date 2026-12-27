@@ -10,9 +10,9 @@ Install the repository with Hermes Plugins and enable both the agent package and
 
 For a trusted, single-user Hermes profile. Requires a recent Hermes schema with session visibility and compressed-summary flags. Reads the profile session database in read-only mode, including imported Claude sessions. Only days with user text appear. Scheduled jobs, hidden sessions, tool messages and flagged summaries are excluded. Filters are not redaction: private information in chats may appear on screen. Protect your gateway and avoid sharing the view.
 
-Optional ChatGPT support: create `on-this-day/include-chatgpt` in the profile home to include existing Markdown transcripts under `imports/chatgpt-derived/conversations-md/`. Each file begins with a title and uses headings like `## User _2021-01-01T12:00:00Z_` and `## Assistant _2021-01-01T12:01:00Z_`. This does not unpack raw exports. Remove the marker to stop reading the archive.
+Only native Hermes sessions are read. Imported ChatGPT and Claude chats appear alongside other sessions once they are in the profile. No importer is required. If upgrading from archive mode, migrate any archive-only chats before updating; the old marker is ignored and no files are deleted.
 
-The plugin keeps a date index and a bounded cache of extractive highlights in server memory. Restarting the plugin host clears them. No background tasks, telemetry, model tools or third-party requests. The optional summary button uses only a locally available browser Summarizer model and never downloads one. It summarises selected prompts, not verified outcomes. The exchange viewer is plain text and does not load embedded media.
+The plugin keeps a bounded cache of extractive highlights in server memory. Restarting the plugin host clears it. No background tasks, telemetry, model tools or third-party requests. The optional summary button uses only a locally available browser Summarizer model and never downloads one. It summarises selected prompts, not verified outcomes. The exchange viewer is plain text and does not load embedded media.
 
 ## Checks
 
