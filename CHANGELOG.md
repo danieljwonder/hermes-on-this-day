@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- The exchange view's title is styled as a heading.
+
 ## 0.2.3
 
 - The exchange view is headed with the conversation's title.

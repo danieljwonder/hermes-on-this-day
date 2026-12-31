@@ -28,7 +28,7 @@ function Day({ctx,anchor}) {
   if (!result) return h('p',{role:'status'},'Looking through your history…')
   if (result.error || !(detail ? result.turns : result.groups)) return h('div',{role:'alert'},'Could not read history. ',h('button',{style:button,onClick:()=>{set(null);open('');retry(n=>n+1)}},'Retry'))
   if (detail) return h('article',{},h('button',{style:button,onClick:()=>show('')},'‹ All years'),
-    h('h2',{style:{margin:'18px 0 4px'}},result.title||'Conversation that day'),
+    h('h2',{style:{margin:'22px 0 4px',fontSize:24,fontWeight:600,lineHeight:1.25}},result.title||'Conversation that day'),
     h('p',{style:{...muted,margin:'0 0 18px'}},detail.split(':')[0]+anchor.slice(4)),
     result.turns.map((m,i)=>h('section',{key:i,style:{padding:'16px 0',borderTop:border}},
       h('b',{style:muted},m.time+' · '+(m.role==='user'?'You':'Assistant')),
