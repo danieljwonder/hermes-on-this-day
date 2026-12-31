@@ -14,7 +14,7 @@ On This Day reads native Hermes sessions only. Imported ChatGPT and Claude chats
 
 If upgrading from archive mode, migrate any archive-only chats before updating; the old marker is ignored and no files are deleted.
 
-The plugin keeps a bounded cache of extractive highlights in server memory. Restarting the plugin host clears it. No background tasks, telemetry, model tools or third-party requests. The optional summary button uses only a locally available browser Summarizer model and never downloads one. It summarises selected prompts, not verified outcomes. The exchange viewer is plain text and does not load embedded media.
+The plugin keeps a bounded cache of extractive highlights in server memory. Restarting the plugin host clears it. No background tasks, telemetry, model tools or third-party requests. The exchange viewer is plain text and does not load embedded media.
 
 ## Checks
 

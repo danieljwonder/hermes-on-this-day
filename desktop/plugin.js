@@ -12,24 +12,6 @@ function shift(value, delta) {
   d.setDate(d.getDate()+delta)
   return iso(d)
 }
-function Recap({cards}) {
-  const [text,set] = useState('')
-  const [busy,wait] = useState(false)
-  const input = cards.map(c=>c.highlight).join('\n').slice(0,4000)
-  async function summarize(){
-    wait(true)
-    let model
-    try {
-      if (await globalThis.Summarizer?.availability() !== 'available') throw Error()
-      model = await globalThis.Summarizer.create({type:'key-points',format:'plain-text',length:'short'})
-      set(await model.summarize(input))
-    } catch {set('No on-device summary available. Showing original excerpts below.')}
-    finally {model?.destroy();wait(false)}
-  }
-  if(!globalThis.Summarizer)return null
-  return text ? h('p',{style:{whiteSpace:'pre-wrap',marginBottom:15}},text) :
-    h('button',{style:{...button,marginBottom:12},onClick:summarize,disabled:busy},busy?'Summarising…':'Summarise excerpts on device')
-}
 function Day({ctx,anchor}) {
   const [detail,open] = useState('')
   const [attempt,retry] = useState(0)
@@ -55,7 +37,6 @@ function Day({ctx,anchor}) {
     const age=Number(anchor.slice(0,4))-year
     return h('section',{key:year,style:{marginBottom:32}},
       h('h2',{style:{fontSize:21,fontWeight:600,marginBottom:12}},year,'  ',h('span',{style:muted},age+' year'+(age===1?'':'s')+' earlier')),
-      h(Recap,{cards}),
       cards.map((c,i)=>h('button',{key:i,onClick:()=>show(`${year}:${i}`),style:{...button,display:'block',width:'100%',textAlign:'left',padding:18,marginBottom:10}},
         h('span',{style:muted},c.time+'  ·  '+c.source),
         h('strong',{style:{display:'block',fontSize:16,margin:'5px 0'}},c.title),

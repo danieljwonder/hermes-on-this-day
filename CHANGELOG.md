@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Removes the on-device summary button. It only restated the excerpts already on screen.
+
 ## 0.2.1
 
 - Leaves attachment reference lines and rewound messages out of the day view.
