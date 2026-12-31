@@ -1,27 +1,58 @@
 # On This Day
 
-Open **On This Day** in Hermes Desktop to see conversations from the same calendar day in earlier years. The arrows move one day, the date picker sets the reference date and Today resets it. Choose a card to read that day’s exchange in place. Local midnight follows the client’s time zone. Leap day matches leap years only.
+Your chat history is full of things you worked out once and never looked at again. On This Day brings them back, one date at a time.
 
-![The day view: conversations from 19 January in earlier years](docs/screenshots/day.png)
+Open it in Hermes Desktop and you get every conversation you had on today's date in earlier years: the question you were stuck on a year ago, the plan you were making two years ago, the odd thing you asked at midnight three years ago. It is a small daily look back at what you were thinking about.
+
+![Conversations from 19 January in earlier years, grouped by year](docs/screenshots/day.png)
+
+## What you get
+
+- **Every earlier year on one page.** Conversations are grouped by year, each with its title, time and a short excerpt of what you asked.
+- **Any day, not just today.** Step back and forward a day at a time, or jump to a date with the picker. Birthdays, launch days and the week a project started are all worth a look.
+- **Read it in place.** Open a card to read the whole exchange from that day without leaving the page.
+- **Read-only and local.** It only reads your history. It never changes it, and nothing leaves your machine.
 
 ![Reading one exchange from that day](docs/screenshots/exchange.png)
 
-The screenshots use made-up example conversations.
+## Bring your ChatGPT and Claude history too
+
+On This Day gets better the further back your history goes, and for most people the early years are in ChatGPT or Claude, not Hermes.
+
+I also built [Conversation Importer](https://github.com/danieljwonder/hermes-conversation-importer), a free companion plugin that brings those chats into Hermes from the official export ZIPs, under their original dates. Import them once and they show up here on the right days, next to your Hermes conversations.
+
+You don't need it to use On This Day. It simply gives you more years to look back on.
 
 ## Install
 
-Install the repository with Hermes Plugins and enable both the agent package and Desktop UI. For a remote gateway install the backend on the gateway and the Desktop half on the client. If the client does not offer the package, put `desktop/plugin.js` in the app-level `desktop-plugins/on-this-day/` directory, reload Desktop plugins and enable On This Day.
+```bash
+hermes plugins install danieljwonder/hermes-on-this-day --enable
+```
 
-## Data and privacy
+Restart Hermes, then open **On This Day** from the sidebar in Hermes Desktop. Needs Hermes 1.1.1 or later.
 
-For a trusted, single-user Hermes profile. Requires a recent Hermes schema with session visibility and compressed-summary flags. Reads the profile session database in read-only mode, including imported Claude sessions. Only days with user text appear. Scheduled jobs, hidden sessions, tool messages and flagged summaries are excluded. Filters are not redaction: private information in chats may appear on screen. Protect your gateway and avoid sharing the view.
+If your Desktop app connects to Hermes on another machine, install the plugin on that machine. If the page doesn't appear in the app, copy `desktop/plugin.js` into the app's `desktop-plugins/on-this-day/` folder and choose **Reload desktop plugins** from the command palette.
 
-On This Day reads native Hermes sessions only. Imported ChatGPT and Claude chats appear alongside your other conversations. If you have an export ZIP, the [Conversation Importer](https://github.com/danieljwonder/hermes-conversation-importer) can bring those chats into Hermes. You don’t need it to browse chats already in your profile.
+## Good to know
 
-If upgrading from archive mode, migrate any archive-only chats before updating; the old marker is ignored and no files are deleted.
+- **Dates follow your clock.** A day runs midnight to midnight in the time zone of the device you're using.
+- **29 February** only shows leap years.
+- **What's left out:** scheduled jobs, hidden sessions, tool output and days where you didn't write anything.
+- **Plain text only.** The exchange view doesn't load pictures or files.
+- **Your chats appear on screen as they are.** Nothing is redacted, so mind what's visible if you share your screen.
 
-The plugin keeps a bounded cache of extractive highlights in server memory. Restarting the plugin host clears it. No background tasks, telemetry, model tools or third-party requests. The exchange viewer is plain text and does not load embedded media.
+## Privacy
 
-## Checks
+On This Day opens your profile's session database read-only. It makes no network requests, stores nothing on disk and sends no telemetry. A small cache of excerpts is held in memory and cleared when Hermes restarts. It is built for a single-user Hermes you trust.
 
-In a Hermes Python environment, run `python -m unittest test_days`, `node --input-type=module --check < desktop/plugin.js` and `hermes plugins validate .`.
+## Development
+
+In a Hermes Python environment:
+
+```bash
+python -m unittest test_days
+node --input-type=module --check < desktop/plugin.js
+hermes plugins validate .
+```
+
+The screenshots show example conversations. MIT licensed.
