@@ -2,6 +2,12 @@
 
 Open **On This Day** in Hermes Desktop to see conversations from the same calendar day in earlier years. The arrows move one day, the date picker sets the reference date and Today resets it. Choose a card to read that day’s exchange in place. Local midnight follows the client’s time zone. Leap day matches leap years only.
 
+![The day view: conversations from 19 January in earlier years](docs/screenshots/day.png)
+
+![Reading one exchange from that day](docs/screenshots/exchange.png)
+
+The screenshots use made-up example conversations.
+
 ## Install
 
 Install the repository with Hermes Plugins and enable both the agent package and Desktop UI. For a remote gateway install the backend on the gateway and the Desktop half on the client. If the client does not offer the package, put `desktop/plugin.js` in the app-level `desktop-plugins/on-this-day/` directory, reload Desktop plugins and enable On This Day.

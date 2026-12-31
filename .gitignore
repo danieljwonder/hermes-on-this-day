@@ -11,3 +11,6 @@
 !/desktop/
 !/desktop/plugin.js
 !/test_days.py
+!/docs/
+!/docs/screenshots/
+!/docs/screenshots/*.png
