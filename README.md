@@ -10,7 +10,7 @@ Install the repository with Hermes Plugins and enable both the agent package and
 
 For a trusted, single-user Hermes profile. Requires a recent Hermes schema with session visibility and compressed-summary flags. Reads the profile session database in read-only mode, including imported Claude sessions. Only days with user text appear. Scheduled jobs, hidden sessions, tool messages and flagged summaries are excluded. Filters are not redaction: private information in chats may appear on screen. Protect your gateway and avoid sharing the view.
 
-On This Day reads native Hermes sessions only. Imported ChatGPT and Claude chats appear alongside your other conversations. If you have an export ZIP, the experimental [Conversation Importer](https://github.com/danieljwonder/hermes-conversation-importer) can bring those chats into Hermes. You don’t need it to browse chats already in your profile.
+On This Day reads native Hermes sessions only. Imported ChatGPT and Claude chats appear alongside your other conversations. If you have an export ZIP, the [Conversation Importer](https://github.com/danieljwonder/hermes-conversation-importer) can bring those chats into Hermes. You don’t need it to browse chats already in your profile.
 
 If upgrading from archive mode, migrate any archive-only chats before updating; the old marker is ignored and no files are deleted.
 

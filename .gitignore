@@ -1,6 +1,8 @@
 *
 !/.gitignore
 !/README.md
+!/CHANGELOG.md
+!/LICENSE
 !/plugin.yaml
 !/__init__.py
 !/dashboard/

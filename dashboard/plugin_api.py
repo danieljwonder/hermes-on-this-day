@@ -19,7 +19,9 @@ HOME = Path(get_hermes_home()).resolve()
 def clean(text):
     if not isinstance(text, str):
         return ''
-    text = text.split('<memory-context>')[0].split('<!-- hermes-plugin-sections:start')[0].strip()
+    text = text.split('<memory-context>')[0].split('<!-- hermes-plugin-sections:start')[0]
+    # Attachment reference lines are for the chat view, not for reading.
+    text = '\n'.join(line for line in text.split('\n') if not line.startswith(('@image:', '@file:', 'MEDIA:'))).strip()
     if text.startswith(('[System', '[Async', '[Background', '[Subagent', '[Scheduled', '[Delivery', '<system', '[Tool')):
         return ''
     return text
@@ -66,7 +68,7 @@ def history(home, anchor, zone, detail):
                 select s.id,s.source,s.title,m.timestamp,m.role,m.content
                 from sessions s cross join messages m on s.id=m.session_id
                 where m.timestamp>=? and m.timestamp<? and m.role in ('user','assistant')
-                and not coalesce(m._compressed_summary,0) and not coalesce(s.hidden,0)
+                and coalesce(m.active,1) and not coalesce(m._compressed_summary,0) and not coalesce(s.hidden,0)
                 and s.source not in ('cron','subagent','oneshot','system')
                 order by m.timestamp,m.id""", bounds):
                 add(sid, src, title, stamp, role, text)

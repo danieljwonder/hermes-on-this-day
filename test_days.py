@@ -18,15 +18,15 @@ class Days(unittest.TestCase):
             db = sqlite3.connect(home/'state.db')
             db.executescript("""
                 create table sessions(id,source,title,started_at,hidden);
-                create table messages(id,session_id,timestamp,role,content,_compressed_summary);
+                create table messages(id,session_id,timestamp,role,content,_compressed_summary,active);
                 insert into sessions values(1,'chatgpt','Sample',1609459200,0),(2,'cron','Job',1609459200,0);
             """)
             t = datetime.fromisoformat('2024-02-29T23:30:00+00:00').timestamp()
-            db.executemany('insert into messages values(?,?,?,?,?,?)', [
-                (1,1,t,'user','Sketch a kite<memory-context>hidden',0),
-                (2,1,t,'user','Sketch a kite<memory-context>hidden',0),
-                (3,2,t,'user','Job',0),(4,1,t,'tool','Tool',0),
-                (5,1,t,'user','Summary',1),(6,1,t+1,'assistant','Kite',0)])
+            db.executemany('insert into messages values(?,?,?,?,?,?,?)', [
+                (1,1,t,'user','Sketch a kite\n@image:/data/images/kite.png<memory-context>hidden',0,1),
+                (2,1,t,'user','Sketch a kite<memory-context>hidden',0,1),
+                (3,2,t,'user','Job',0,1),(4,1,t,'tool','Tool',0,1),(7,1,t+2,'assistant','Rewound reply',0,0),(8,1,t+3,'assistant','MEDIA:/data/attachments/kite.pdf',0,1),
+                (5,1,t,'user','Summary',1,1),(6,1,t+1,'assistant','Kite',0,1)])
             db.commit()
             db.close()
             app = FastAPI()
