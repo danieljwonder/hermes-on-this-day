@@ -39,6 +39,7 @@ class Days(unittest.TestCase):
                 self.assertEqual(result.json()['groups'][0]['cards'][0]['source'],'chatgpt')
                 self.assertEqual(len(result.json()['groups'][0]['cards']),1)
                 self.assertEqual([m['text'] for m in client.get(url+'&detail=2024:0').json()['turns']],['Sketch a kite','Kite'])
+                self.assertTrue(client.get(url+'&detail=2024:0').json()['title'])
                 self.assertFalse(client.get(url.replace('Asia/Tokyo','UTC')).json()['groups'])
                 self.assertEqual(client.get(url.replace('Asia/Tokyo','../bad')).status_code,400)
                 current.return_value = home/'other'

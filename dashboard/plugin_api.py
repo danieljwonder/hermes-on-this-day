@@ -81,7 +81,7 @@ def history(home, anchor, zone, detail):
                 chat['title'] = chat['title'] or prompts[0][:90]
                 chat.update(time=turns[0]['time'], highlight=excerpt(tuple(s[:500] for s in prompts[:32])))
                 if detail == f'{year}:{len(cards)}':
-                    return dict(turns=turns)
+                    return dict(turns=turns, title=chat['title'])
                 cards.append(chat)
             if cards:
                 groups.append(dict(year=year, cards=cards))

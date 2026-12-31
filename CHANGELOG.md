@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- The exchange view is headed with the conversation's title.
+
 ## 0.2.2
 
 - Removes the on-device summary button. It only restated the excerpts already on screen.
